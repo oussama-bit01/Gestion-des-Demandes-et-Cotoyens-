@@ -1,0 +1,12 @@
+
+node_modules
+build
+.env
+.env.local
+.env.development
+.env.production
+.git
+.gitignore
+README.md
+*.log
+.DS_Store
