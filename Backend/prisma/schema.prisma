@@ -1,0 +1,71 @@
+generator client {
+    provider      = "prisma-client-js"
+    binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+    provider = "mysql"
+    url      = env("DATABASE_URL")
+}
+
+enum Statustype {
+    Encours
+    Accepte
+    Refuse
+}
+
+enum Role {
+    admin
+    citizen
+}
+
+model citizen {
+    id         String    @id @default(cuid())
+    nom        String
+    prenom     String
+    email      String
+    phone      String?
+    address    String?
+    cin        String?   @unique
+    photo      String?
+    birthDate  DateTime?
+    birthPlace String?
+    metier     String?
+    createdAt  DateTime  @default(now())
+    updateAt   DateTime  @updatedAt
+    user       user      @relation(fields: [userId], references: [id])
+    userId     String    @unique
+    Demandes   demande[]
+}
+
+model demande {
+    id          String     @id @default(cuid())
+    titre       String
+    description String
+    createdAt   DateTime   @default(now())
+    updateAt    DateTime   @updatedAt
+    citizen     citizen    @relation(fields: [citizenId], references: [id])
+    citizenId   String
+    statustype  Statustype @default(Encours)
+}
+
+model user {
+    id        String   @id @default(cuid())
+    username  String   @unique
+    email     String   @unique
+    password  String
+    role      Role     @default(citizen)
+    citizen   citizen?
+    createdAt DateTime @default(now())
+    updateAt  DateTime @updatedAt
+    notifications Notification[]
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  message   String
+  isRead    Boolean  @default(false)
+  userId    String
+  user      user    @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}
